@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <meta name="description" content="PMS production management system for tracking PI orders, yarn planning, greige production and dyeing.">
+    <title>PMS Production Management System</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>
+            <strong>PMS</strong>
+            <small>Production Management</small>
+          </span>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-button is-active" type="button" data-view-button="dashboard">Dashboard</button>
+          <button class="nav-button" type="button" data-view-button="orders">Orders</button>
+          <button class="nav-button" type="button" data-view-button="masters">Masters</button>
+        </nav>
+
+        <div class="sync-box">
+          <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+          <span id="syncText">Starting...</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Production control</p>
+            <h1 id="viewTitle">Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" id="installButton" hidden title="Install app">Install</button>
+            <button class="primary-button" type="button" id="refreshButton">Refresh</button>
+          </div>
+        </header>
+
+        <section class="view is-active" id="dashboardView" aria-labelledby="viewTitle">
+          <div class="metric-grid" id="metricGrid"></div>
+          
+          <div class="dash-grid">
+            <section class="panel" id="koraAvailability">
+              <div class="panel-heading"><h2>Kora Availability</h2><span class="muted">By Fabric Group</span></div>
+              <div class="mini-list" id="koraList"></div>
+            </section>
+
+            <section class="panel" id="dyeingOverview">
+              <div class="panel-heading"><h2>Lots at Dyeing</h2><span class="muted">Live Tracking</span></div>
+              <div class="mini-list" id="dyeingList"></div>
+            </section>
+          </div>
+
+          <div class="panel pipeline-panel" id="pipelinePanel" style="margin-top: 2rem;"></div>
+          
+          <div class="content-grid" style="margin-top: 2rem;">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Priority Work</h2>
+                <span class="muted" id="priorityCount">0 open</span>
+              </div>
+              <div class="queue-list" id="priorityList"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Status Overview</h2>
+                <span class="muted">Item stages</span>
+              </div>
+              <div class="status-stack" id="statusStack"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="ordersView" aria-labelledby="viewTitle">
+          <div class="toolbar">
+            <label class="search-field">
+              <span>Search</span>
+              <input id="orderSearch" type="search" placeholder="PI, customer, fabric, colour">
+            </label>
+            <label class="select-field">
+              <span>Status</span>
+              <select id="statusFilter">
+                <option value="">All</option>
+                <option value="New">New</option>
+                <option value="Running">Running</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </label>
+            <label class="select-field">
+              <span>Colour</span>
+              <input id="colourFilter" list="colourList" placeholder="Any colour" autocomplete="off">
+            </label>
+          </div>
+
+          <div class="orders-layout">
+            <section class="panel table-panel">
+              <div class="panel-heading">
+                <h2>PI List</h2>
+                <span class="muted" id="orderCount">0 PIs</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>PI</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Qty</th>
+                      <th>Delivery</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ordersTable"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel detail-panel" id="piDetail">
+              <div class="empty-state">
+                <h2>Select a PI</h2>
+                <p>Choose any PI to see its items, yarns, production lots and dyeing progress.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+
+
+        <section class="view" id="mastersView" aria-labelledby="viewTitle">
+          <div class="content-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Add Master</h2>
+                <span class="muted">Dropdown data</span>
+              </div>
+              <form id="masterForm" class="stack-form">
+                <label>
+                  <span>Master Type</span>
+                  <select name="sheetName" id="masterType">
+                    <option value="Masters_Customers">Customer</option>
+                    <option value="Masters_Fabrics">Fabric</option>
+                    <option value="Masters_Yarns">Yarn</option>
+                    <option value="Masters_JobWorkers">Job Worker</option>
+                    <option value="Masters_DyeingProcesses">Dyeing Process</option>
+                    <option value="Masters_Addons">Addon</option>
+                    <option value="Masters_DyeingHouses">Dyeing House</option>
+                  </select>
+                </label>
+                <div id="masterFields"></div>
+                <button class="primary-button" type="submit">Save Master</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Master Lists</h2>
+                <span class="muted">Live from Sheet</span>
+              </div>
+              <div class="master-list" id="masterList"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <datalist id="customersList"></datalist>
+    <datalist id="fabricsList"></datalist>
+    <datalist id="yarnsList"></datalist>
+    <datalist id="colourList"></datalist>
+
+
+
+    <script src="assets/app.js" defer></script>
+  </body>
+</html>
